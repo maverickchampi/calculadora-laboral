@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import Input from "@/components/atoms/input";
 import Select from "@/components/atoms/select";
@@ -21,17 +21,36 @@ import {
 import { LATEST_FISCAL_YEAR } from "@/lib/constants/fiscal-years";
 import { getTodayInputValue } from "@/lib/helpers/date";
 import { useScrollToResult } from "@/lib/hooks/use-scroll-to-result";
+import { useFormSettingsStore } from "@/lib/stores/form-settings-store";
 
 export default function GratificationForm() {
   const [result, setResult] = useState<GratificationCalculation | null>(null);
   const resultRef = useScrollToResult(result);
 
-  const { control, handleSubmit, reset } = useForm<GratificationFormValues>({
-    defaultValues: GRATIFICATION_FORM_DEFAULTS
-  });
+  const storedEntryDate = useFormSettingsStore(
+    (state) => state.gratification.entryDate
+  );
+  const storedFamilyAllowance = useFormSettingsStore(
+    (state) => state.gratification.familyAllowance
+  );
+  const updateGratification = useFormSettingsStore(
+    (state) => state.updateGratification
+  );
+
+  const { control, handleSubmit, reset, setValue } =
+    useForm<GratificationFormValues>({
+      defaultValues: GRATIFICATION_FORM_DEFAULTS
+    });
 
   useLayoutEffect(() => {
-    reset(getGratificationFormDefaults());
+    const { gratification } = useFormSettingsStore.getState();
+
+    reset(
+      getGratificationFormDefaults(
+        gratification.entryDate,
+        gratification.familyAllowance === "yes" ? "yes" : "no"
+      )
+    );
 
     return () => {
       reset(GRATIFICATION_FORM_DEFAULTS);
@@ -39,9 +58,28 @@ export default function GratificationForm() {
     };
   }, [reset]);
 
+  useEffect(() => {
+    if (!storedEntryDate) return;
+
+    setValue("entryDate", storedEntryDate, { shouldValidate: false });
+  }, [storedEntryDate, setValue]);
+
+  useEffect(() => {
+    setValue(
+      "familyAllowance",
+      storedFamilyAllowance === "yes" ? "yes" : "no",
+      { shouldValidate: false }
+    );
+  }, [storedFamilyAllowance, setValue]);
+
   const familyAllowanceAmount = LATEST_FISCAL_YEAR.familyAllowance;
 
   const onSubmit = (values: GratificationFormValues) => {
+    updateGratification({
+      entryDate: values.entryDate,
+      familyAllowance: values.familyAllowance
+    });
+
     setResult(
       calculateGratifications({
         monthlySalary: Number(values.monthlySalary),
@@ -54,7 +92,12 @@ export default function GratificationForm() {
   };
 
   const handleClear = () => {
-    reset(getGratificationFormDefaults());
+    reset(
+      getGratificationFormDefaults(
+        storedEntryDate,
+        storedFamilyAllowance === "yes" ? "yes" : "no"
+      )
+    );
     setResult(null);
   };
 

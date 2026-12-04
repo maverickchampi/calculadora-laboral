@@ -16,10 +16,14 @@ export const GRATIFICATION_FORM_DEFAULTS: GratificationFormValues = {
   entryDate: ""
 };
 
-export function getGratificationFormDefaults(): GratificationFormValues {
+export function getGratificationFormDefaults(
+  entryDate?: string,
+  familyAllowance: GratificationFormValues["familyAllowance"] = "no"
+): GratificationFormValues {
   return {
     ...GRATIFICATION_FORM_DEFAULTS,
-    entryDate: getTodayInputValue()
+    familyAllowance,
+    entryDate: entryDate || getTodayInputValue()
   };
 }
 

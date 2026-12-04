@@ -15,10 +15,14 @@ export const CTS_FORM_DEFAULTS: CtsFormValues = {
   gratification: ""
 };
 
-export function getCtsFormDefaults(): CtsFormValues {
+export function getCtsFormDefaults(
+  entryDate?: string,
+  familyAllowance: CtsFormValues["familyAllowance"] = "no"
+): CtsFormValues {
   return {
     ...CTS_FORM_DEFAULTS,
-    entryDate: getTodayInputValue()
+    familyAllowance,
+    entryDate: entryDate || getTodayInputValue()
   };
 }
 

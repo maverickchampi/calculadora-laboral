@@ -27,12 +27,11 @@ import { useScrollToResult } from "@/lib/hooks/use-scroll-to-result";
 import { useFormSettingsStore } from "@/lib/stores/form-settings-store";
 
 export default function SalaryForm() {
-  const pensionFundId = useFormSettingsStore((state) => state.pensionFundId);
-  const commissionType = useFormSettingsStore((state) => state.commissionType);
-  const familyAllowance = useFormSettingsStore(
-    (state) => state.familyAllowance
+  const netSalary = useFormSettingsStore((state) => state.netSalary);
+  const updateNetSalary = useFormSettingsStore(
+    (state) => state.updateNetSalary
   );
-  const updateSettings = useFormSettingsStore((state) => state.updateSettings);
+  const { pensionFundId, commissionType, familyAllowance } = netSalary;
 
   const [resultado, setResultado] = useState<Breakdown | null>(null);
   const resultRef = useScrollToResult(resultado);
@@ -103,7 +102,7 @@ export default function SalaryForm() {
               label="Asignación familiar"
               value={familyAllowance}
               onChange={(e) =>
-                updateSettings({ familyAllowance: e.target.value })
+                updateNetSalary({ familyAllowance: e.target.value })
               }
             >
               {FAMILY_ALLOWANCE_OPTIONS.map((o) => (
@@ -116,7 +115,7 @@ export default function SalaryForm() {
               label="Sistema de pensiones"
               value={pensionFundId}
               onChange={(e) =>
-                updateSettings({ pensionFundId: e.target.value })
+                updateNetSalary({ pensionFundId: e.target.value })
               }
             >
               {PENSION_OPTIONS.map((o) => (
@@ -130,7 +129,7 @@ export default function SalaryForm() {
                 label="Tipo de comisión"
                 value={commissionType}
                 onChange={(e) =>
-                  updateSettings({ commissionType: e.target.value })
+                  updateNetSalary({ commissionType: e.target.value })
                 }
               >
                 {COMMISSION_TYPE_OPTIONS.map((o) => (
