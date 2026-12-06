@@ -14,6 +14,7 @@ export default function SiteFooter() {
     getClientYear,
     getServerYear
   );
+  const version = process.env.NEXT_PUBLIC_APP_VERSION;
 
   return (
     <footer className="border-t border-line bg-card">
@@ -33,9 +34,13 @@ export default function SiteFooter() {
           ))}
         </nav>
         <p className="mt-3 text-center text-xs text-muted">
-          Fuente: SUNAT y SBS{year ? ` · Actualizado ${year}` : ""} · Calculadora
-          Laboral
+          Fuente: SUNAT y SBS{year ? ` · Actualizado ${year}` : ""}
         </p>
+        {version ? (
+          <p className="mt-1 text-center text-[11px] text-muted/60">
+            v{version}
+          </p>
+        ) : null}
       </div>
     </footer>
   );
