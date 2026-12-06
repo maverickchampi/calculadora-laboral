@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 
 
+## [1.3.1] - 2026-12-06
+
+### Features
+- feat: enhance release process with atomic push and rollback functionality
+
+---
+
 ## [1.3.0] - 2026-12-06
 
 ### Features
