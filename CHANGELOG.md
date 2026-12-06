@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 
 
+## [1.3.0] - 2026-12-06
+
+### Features
+- feat: add application version display in SiteFooter component
+
+---
+
 ## [1.2.0] - 2026-12-06
 
 ### Features
