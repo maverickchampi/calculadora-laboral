@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { CALCULATORS } from "@/lib/constants/calculators";
 
-export default function SiteFooter() {
-  const [year, setYear] = useState<number | null>(null);
+const subscribe = () => () => {};
+const getClientYear = () => new Date().getFullYear();
+const getServerYear = () => null;
 
-  useEffect(() => {
-    setYear(new Date().getFullYear());
-  }, []);
+export default function SiteFooter() {
+  const year = useSyncExternalStore<number | null>(
+    subscribe,
+    getClientYear,
+    getServerYear
+  );
 
   return (
     <footer className="border-t border-line bg-card">

@@ -46,5 +46,5 @@ export const entryDateRules: RegisterOptions<
   GratificationFormValues,
   "entryDate"
 > = {
-  required: "Ingresa tu fecha de ingreso.",
+  required: "Ingresa tu fecha de ingreso."
 };

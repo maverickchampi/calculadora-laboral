@@ -72,8 +72,6 @@ export default function GratificationForm() {
     );
   }, [storedFamilyAllowance, setValue]);
 
-  const familyAllowanceAmount = LATEST_FISCAL_YEAR.familyAllowance;
-
   const onSubmit = (values: GratificationFormValues) => {
     updateGratification({
       entryDate: values.entryDate,
