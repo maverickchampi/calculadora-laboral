@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "lint:fix": "eslint --fix"
+    "lint:fix": "eslint --fix",
+    "release": "./scripts/release.sh"
   },
   "dependencies": {
     "@maverickchampi/components": "^1.6.0",
