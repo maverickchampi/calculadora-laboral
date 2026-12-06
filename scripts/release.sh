@@ -203,12 +203,70 @@ git commit -m "chore: release ${NEW_VERSION}"
 git tag -a "v${NEW_VERSION}" -m "Release ${NEW_VERSION}"
 print_success "Commit and tag created"
 
+# Intento de push (atómico: rama y tags o nada)
+attempt_push() {
+    git push --atomic origin HEAD --tags
+}
+
+# Revertir el release local si el push falla
+rollback_release() {
+    print_warning "Reverting release ${NEW_VERSION}..."
+
+    if git rev-parse "v${NEW_VERSION}" > /dev/null 2>&1; then
+        git tag -d "v${NEW_VERSION}" > /dev/null
+        print_success "Local tag v${NEW_VERSION} deleted"
+    fi
+
+    CURRENT_HEAD_MSG=$(git log -1 --pretty=%s)
+    if [ "$CURRENT_HEAD_MSG" = "chore: release ${NEW_VERSION}" ]; then
+        git reset --soft HEAD~1
+        git reset > /dev/null 2>&1 || true
+        print_success "Release commit removed"
+    else
+        print_warning "HEAD is not the release commit. Skipping commit reset."
+    fi
+
+    if [ -f CHANGELOG.md.bak ]; then
+        mv CHANGELOG.md.bak CHANGELOG.md
+        print_success "CHANGELOG.md restored from backup"
+    fi
+
+    npm version "$CURRENT_VERSION" --no-git-tag-version > /dev/null 2>&1
+    print_success "Version restored to ${CURRENT_VERSION}"
+    print_warning "Release reverted. Nothing was pushed."
+}
+
+PUSHED="no"
+
 echo ""
 read -p "Do you want to push the commit and tag to remote? (y/n): " -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
-    git push origin HEAD --tags
-    print_success "Pushed to remote repository"
+    PUSH_OK=0
+    while [ "$PUSH_OK" -eq 0 ]; do
+        if attempt_push; then
+            PUSH_OK=1
+            PUSHED="yes"
+            print_success "Pushed to remote repository"
+            break
+        fi
+
+        print_error "Push failed. The release exists only locally."
+        echo ""
+        echo "What do you want to do?"
+        echo "  1) Retry push"
+        echo "  2) Revert release (restore CHANGELOG backup and previous version)"
+        echo "  3) Keep the release locally and exit (push manually later)"
+        echo ""
+        read -p "Select (1/2/3): " PUSH_ACTION
+
+        case $PUSH_ACTION in
+            1) print_info "Retrying push..." ;;
+            2) rollback_release; exit 1 ;;
+            3) print_warning "Release kept locally. Push manually later: git push origin HEAD --tags"; break ;;
+            *) print_warning "Invalid option" ;;
+        esac
+    done
 else
     print_warning "Remember to push the commit and tag later"
 fi
@@ -223,4 +281,5 @@ echo "  • Version: ${CURRENT_VERSION} → ${NEW_VERSION}"
 echo "  • Commits included: ${COMMIT_COUNT}"
 echo "  • Tag: v${NEW_VERSION}"
 echo "  • Commit: chore: release ${NEW_VERSION}"
+echo "  • Pushed: ${PUSHED}"
 echo ""
